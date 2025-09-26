@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nómina Simple</title>
+  <link rel="stylesheet" href="../css/nomina_estilos.css">
+</head>
+<body>
+  <form>
+<input type="text" name="idem" id="idem" placeholder="ID Empleado (Ej: E123)">
+
+    <input type="text" name="nom" id="nom" placeholder="Nombre">
+
+    <input type="number" name="num1" id="num1" placeholder="Horas trabajadas (semana)">
+
+    <input type="number" name="num2" id="num2" placeholder="Costo por hora">
+
+    <input type="number" name="horasnor" id="horasnor" readonly placeholder="Pago Horas Normales">
+
+    <input type="number" name="horaext" id="horaext" readonly placeholder="Pago Horas Extras">
+
+    <input type="number" name="sub" id="sub" readonly placeholder="Subtotal">
+
+    <input type="number" name="isp" id="isp" readonly placeholder="ISPT (10%)">
+
+    <input type="number" name="total" id="total" readonly placeholder="Monto a Pagar">
+
+    <button type="button" onclick="calcular()"> Calcular </button>
+    <button type="button" onclick="borrar()"> Limpiar </button>
+  </form>
+</body>
+</html>
+
+<script>
+  function calcular() {
+    let horas = parseFloat(document.getElementById("num1").value);
+    let costo = parseFloat(document.getElementById("num2").value);
+
+    let horasNormales = 0;
+    let horasExtras = 0;
+    let pagoNormal = 0;
+    let pagoExtra = 0;
+    let subtotal = 0;
+    let ispt = 0;
+    let total = 0;
+
+    if (horas > 40) {
+      horasNormales = 40;
+      horasExtras = horas - 40;
+    } else {
+      horasNormales = horas;
+      horasExtras = 0;
+    }
+
+    pagoNormal = horasNormales * costo;
+    pagoExtra = horasExtras * costo * 2;
+    subtotal = pagoNormal + pagoExtra;
+    ispt = subtotal * 0.10;
+    total = subtotal - ispt;
+
+    document.getElementById("horasnor").value = pagoNormal.toFixed(2);
+    document.getElementById("horaext").value = pagoExtra.toFixed(2);
+    document.getElementById("sub").value = subtotal.toFixed(2);
+    document.getElementById("isp").value = ispt.toFixed(2);
+    document.getElementById("total").value = total.toFixed(2);
+  }
+</script>
+
+<script>
+  function borrar() {
+    document.getElementById("idem").value = "";
+    document.getElementById("nom").value = "";
+    document.getElementById("num1").value = "";
+    document.getElementById("num2").value = "";
+    document.getElementById("horasnor").value = "";
+    document.getElementById("horaext").value = "";
+    document.getElementById("sub").value = "";
+    document.getElementById("isp").value = "";
+    document.getElementById("total").value = "";
+  }
+</script>
+
+<script>
+  document.getElementById("idem").addEventListener("input", function () {
+    this.value = this.value.toUpperCase();
+  });
+</script>
+
+<script>
+  document.getElementById("nom").addEventListener("input", function () {
+    let texto = this.value;
+    let palabras = texto.split(" ");
+    let nuevoTexto = "";
+
+    for (let i = 0; i < palabras.length; i++) {
+      if (palabras[i].length > 0) {
+        let primera = palabras[i].charAt(0).toUpperCase();
+        let resto = palabras[i].substring(1).toLowerCase();
+        nuevoTexto = nuevoTexto + primera + resto + " ";
+      }
+    }
+
+    this.value = nuevoTexto.trim();
+  });
+</script>

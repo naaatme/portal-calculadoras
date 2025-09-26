@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal</title>
+    <link rel="stylesheet" href="css/index.css">
+</head>
+<body>
+    <!-- Barra de navegación -->
+    <nav>
+        <h1>Portal</h1>
+        <ul>
+            <li><a href="#inicio" onclick="cargarSeccion('inicio')">Inicio</a></li>
+            <li><a href="#cuadrado" onclick="cargarSeccion('cuadrado')">Calculadora al Cuadrado</a></li>
+            <li><a href="#calculadora" onclick="cargarSeccion('calculadora')">Calculadora Básica</a></li>
+            <li><a href="#nomina" onclick="cargarSeccion('nomina')">Calculadora de Nóminas</a></li>
+        </ul>
+    </nav>
+
+    <!-- Contenedor donde se cargará el contenido -->
+    <div id="contenido"></div>
+
+    <script>
+        // Función para cargar contenido de archivos externos en la misma página
+        function cargarSeccion(seccion) {
+            const contenido = document.getElementById('contenido');
+            
+            if (seccion === 'inicio') {
+                contenido.innerHTML = `
+                    <section class="main">
+                        <div class="welcome-box">
+                            <h2>Bienvenido a Portal</h2>
+                            <p>Selecciona un programa para comenzar:</p>
+                            <div class="programs">
+                                <a href="#cuadrado" onclick="cargarSeccion('cuadrado')">Calculadora al Cuadrado</a>
+                                <a href="#calculadora" onclick="cargarSeccion('calculadora')">Calculadora Básica</a>
+                                <a href="#nomina" onclick="cargarSeccion('nomina')">Calculadora de Nóminas</a>
+                            </div>
+                        </div>
+                    </section>
+                `;
+            } else {
+                // Mostrar loading mientras carga
+                contenido.innerHTML = `
+                    <section class="main">
+                        <div class="welcome-box">
+                            <h2>Cargando...</h2>
+                            <p>Por favor espera un momento</p>
+                        </div>
+                    </section>
+                `;
+                
+                // Cargar el archivo HTML correspondiente
+                fetch(seccion + '.html')
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('No se pudo cargar el archivo');
+                        }
+                        return response.text();
+                    })
+                    .then(html => {
+                        // Envolver el contenido en la estructura principal
+                        contenido.innerHTML = `
+                            <section class="main">
+                                <div class="calculator-container">
+                                    ${html}
+                                </div>
+                            </section>
+                        `;
+                        
+                        // Ejecutar cualquier script que esté en el HTML cargado
+                        ejecutarScriptsEnContenido();
+                    })
+                    .catch(error => {
+                        contenido.innerHTML = `
+                            <section class="main">
+                                <div class="welcome-box">
+                                    <h2>Error al cargar</h2>
+                                    <p>No se pudo cargar la calculadora "${seccion}.html"</p>
+                                    <p style="color: #dc3545; font-size: 0.9em;">
+                                        Asegúrate de que el archivo existe en la misma carpeta.
+                                    </p>
+                                    <div class="programs" style="margin-top: 2rem;">
+                                        <a href="#inicio" onclick="cargarSeccion('inicio')">Volver al Inicio</a>
+                                    </div>
+                                </div>
+                            </section>
+                        `;
+                        console.error('Error al cargar la calculadora:', error);
+                    });
+            }
+        }
+
+        // Función para ejecutar scripts que están en el HTML cargado
+        function ejecutarScriptsEnContenido() {
+            const scripts = document.getElementById('contenido').querySelectorAll('script');
+            scripts.forEach(script => {
+                const nuevoScript = document.createElement('script');
+                if (script.src) {
+                    nuevoScript.src = script.src;
+                } else {
+                    nuevoScript.textContent = script.textContent;
+                }
+                document.head.appendChild(nuevoScript);
+                // Remover el script después de ejecutarlo para evitar duplicados
+                setTimeout(() => {
+                    if (nuevoScript.parentNode) {
+                        nuevoScript.parentNode.removeChild(nuevoScript);
+                    }
+                }, 100);
+            });
+        }
+
+        // Cargar inicio por defecto
+        window.onload = function() {
+            cargarSeccion('inicio');
+        };
+    </script>
+</body>
+</html>
